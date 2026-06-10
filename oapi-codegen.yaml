@@ -1,0 +1,16 @@
+# oapi-codegen configuration. Generates, into a single file:
+#   * models       — Go types for every schema in the spec
+#   * echo-server  — route registration onto an Echo router
+#   * strict-server— a type-safe handler interface (parsed request in, typed
+#                    response out) layered over the echo server
+#   * embedded-spec— the spec embedded as a *openapi3.T, used by the request
+#                    validation middleware and the /openapi.json endpoint
+package: api
+output: internal/api/api.gen.go
+generate:
+  models: true
+  echo-server: true
+  strict-server: true
+  embedded-spec: true
+output-options:
+  skip-prune: true

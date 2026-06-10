@@ -1,0 +1,23 @@
+flowchart TD
+    spec["openapi.yaml"] -->|make generate| gen["api.gen.go"]
+    gen -. implements .-> srv["server.go"]
+    subgraph T["internal/api — transport"]
+        gen
+        srv
+        conv["convert.go — models ↔ domain"]
+        rtr["router.go — Echo, auth, validation"]
+    end
+    srv --> store["internal/store — RLS-scoped pgx repo"]
+    store --> db[("PostgreSQL")]
+    srv -. uses .-> domain["internal/domain — entities, errors, tree"]
+    store -. uses .-> domain
+    store -. uses .-> tenant["internal/tenant — provider id in ctx"]
+
+    classDef src fill:#fde68a,stroke:#b45309,color:#000
+    classDef genc fill:#e5e7eb,stroke:#6b7280,color:#000
+    classDef hand fill:#bfdbfe,stroke:#1d4ed8,color:#000
+    classDef dbc fill:#bbf7d0,stroke:#15803d,color:#000
+    class spec src
+    class gen genc
+    class srv,conv,rtr,store,domain,tenant hand
+    class db dbc

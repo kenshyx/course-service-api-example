@@ -1,0 +1,26 @@
+# Local development database.
+#
+# The superuser (postgres) is used only for cluster initialisation. The
+# application connects as the non-superuser app_user created by the init script
+# in deploy/initdb, which is what makes Row Level Security effective.
+services:
+  database:
+    image: postgres:16-alpine
+    container_name: course-db-dev
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: course_service
+    ports:
+      - "5432:5432"
+    volumes:
+      - dev_postgres_data:/var/lib/postgresql/data
+      - ./deploy/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d course_service"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  dev_postgres_data:

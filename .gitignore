@@ -1,0 +1,8 @@
+/bin/
+/server
+*.out
+*.test
+.env
+.claude
+/openspec
+.idea

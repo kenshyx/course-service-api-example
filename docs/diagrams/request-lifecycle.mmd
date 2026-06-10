@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant E as Echo + middleware
+    participant H as Strict handler
+    participant S as Store
+    participant DB as PostgreSQL RLS
+
+    C->>E: HTTP request + X-Provider-ID
+    E->>E: providerAuth — validate UUID into ctx
+    Note right of E: 401 if missing / invalid
+    E->>E: OpenAPI validator — body vs spec
+    Note right of E: 400 if invalid
+    E->>H: typed request object
+    H->>S: domain struct
+    S->>DB: BEGIN then set_config app.current_tenant (transaction-local)
+    DB-->>S: RLS-filtered rows only
+    S-->>H: domain result or sentinel error
+    H-->>C: typed JSON response (2xx / 4xx)

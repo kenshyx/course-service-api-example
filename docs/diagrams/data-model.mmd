@@ -1,0 +1,35 @@
+erDiagram
+    providers   ||--o{ courses        : owns
+    courses     ||--o{ chapters       : contains
+    chapters    ||--o{ chapters       : "nests via parent_id"
+    chapters    ||--o{ lessons        : contains
+    lessons     ||--|| video_metadata : has
+
+    providers {
+        uuid id PK
+        text name
+    }
+    courses {
+        uuid id PK
+        uuid provider_id FK
+        text title
+    }
+    chapters {
+        uuid id PK
+        uuid provider_id FK
+        uuid course_id FK
+        uuid parent_id FK "nullable, top-level"
+        int  sort_order
+    }
+    lessons {
+        uuid id PK
+        uuid provider_id FK
+        uuid chapter_id FK
+    }
+    video_metadata {
+        uuid id PK
+        uuid provider_id FK
+        uuid lesson_id FK "unique, 1:1"
+        text subtitle_text
+        tsvector search_vector "generated"
+    }

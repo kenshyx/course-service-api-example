@@ -1,0 +1,484 @@
+openapi: 3.0.3
+info:
+  title: Multi-Tenant Course Service API
+  version: 1.0.0
+  description: >-
+    OpenAPI 3.0 contract for a multi-tenant course service. Every request is
+    scoped to a provider via the X-Provider-ID API key, which the backend uses
+    to enforce PostgreSQL Row Level Security.
+servers:
+  - url: /
+security:
+  - ProviderAuth: []
+tags:
+  - name: courses
+  - name: chapters
+  - name: lessons
+  - name: video-metadata
+paths:
+  /courses:
+    post:
+      tags: [courses]
+      summary: Create a new course
+      operationId: createCourse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    get:
+      tags: [courses]
+      summary: List courses for the provider
+      operationId: listCourses
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Course"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+  /courses/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IDParam"
+    get:
+      tags: [courses]
+      summary: Retrieve a course
+      operationId: getCourse
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    put:
+      tags: [courses]
+      summary: Update an existing course
+      operationId: updateCourse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseInput"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    delete:
+      tags: [courses]
+      summary: Delete a course
+      operationId: deleteCourse
+      responses:
+        "204": { description: No Content }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+  /courses/{id}/tree:
+    parameters:
+      - $ref: "#/components/parameters/IDParam"
+    get:
+      tags: [courses]
+      summary: Get the hierarchical chapter tree of a course
+      operationId: getCourseTree
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChapterNode"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+  /chapters:
+    post:
+      tags: [chapters]
+      summary: Create a chapter
+      operationId: createChapter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChapterInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chapter"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+        "500": { $ref: "#/components/responses/InternalError" }
+  /chapters/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IDParam"
+    get:
+      tags: [chapters]
+      summary: Get a chapter
+      operationId: getChapter
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chapter"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    put:
+      tags: [chapters]
+      summary: Update a chapter
+      operationId: updateChapter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChapterInput"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chapter"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    delete:
+      tags: [chapters]
+      summary: Delete a chapter
+      operationId: deleteChapter
+      responses:
+        "204": { description: No Content }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+  /lessons:
+    post:
+      tags: [lessons]
+      summary: Create a lesson
+      operationId: createLesson
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LessonInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lesson"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+        "500": { $ref: "#/components/responses/InternalError" }
+  /lessons/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IDParam"
+    get:
+      tags: [lessons]
+      summary: Get a lesson
+      operationId: getLesson
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lesson"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    put:
+      tags: [lessons]
+      summary: Update a lesson
+      operationId: updateLesson
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LessonInput"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lesson"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    delete:
+      tags: [lessons]
+      summary: Delete a lesson
+      operationId: deleteLesson
+      responses:
+        "204": { description: No Content }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+  /video-metadata:
+    post:
+      tags: [video-metadata]
+      summary: Create video metadata
+      operationId: createVideoMetadata
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VideoMetadataInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VideoMetadata"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/UnprocessableEntity" }
+        "500": { $ref: "#/components/responses/InternalError" }
+  /video-metadata/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IDParam"
+    get:
+      tags: [video-metadata]
+      summary: Get video metadata
+      operationId: getVideoMetadata
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VideoMetadata"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    put:
+      tags: [video-metadata]
+      summary: Update video metadata
+      operationId: updateVideoMetadata
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VideoMetadataInput"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VideoMetadata"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    delete:
+      tags: [video-metadata]
+      summary: Delete video metadata
+      operationId: deleteVideoMetadata
+      responses:
+        "204": { description: No Content }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+components:
+  securitySchemes:
+    ProviderAuth:
+      type: apiKey
+      in: header
+      name: X-Provider-ID
+  parameters:
+    IDParam:
+      name: id
+      in: path
+      required: true
+      description: Resource identifier (UUID).
+      schema:
+        type: string
+        pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+  responses:
+    BadRequest:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    NotFound:
+      description: Not Found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Conflict:
+      description: Conflict
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    UnprocessableEntity:
+      description: Unprocessable Entity
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    InternalError:
+      description: Internal Server Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Error:
+      type: object
+      required: [message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+    CourseInput:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+    Course:
+      type: object
+      required: [id, provider_id, title, created_at]
+      properties:
+        id: { type: string }
+        provider_id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        created_at: { type: string, format: date-time }
+    ChapterInput:
+      type: object
+      required: [course_id, title]
+      properties:
+        course_id: { type: string }
+        parent_id: { type: string }
+        title:
+          type: string
+          minLength: 1
+        sort_order: { type: integer, format: int32 }
+    Chapter:
+      type: object
+      required: [id, provider_id, course_id, title, sort_order, created_at]
+      properties:
+        id: { type: string }
+        provider_id: { type: string }
+        course_id: { type: string }
+        parent_id: { type: string }
+        title: { type: string }
+        sort_order: { type: integer, format: int32 }
+        created_at: { type: string, format: date-time }
+    ChapterNode:
+      type: object
+      required: [id, title, sort_order, level]
+      properties:
+        id: { type: string }
+        parent_id: { type: string }
+        title: { type: string }
+        sort_order: { type: integer, format: int32 }
+        level: { type: integer, format: int32 }
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChapterNode"
+    LessonInput:
+      type: object
+      required: [chapter_id, title]
+      properties:
+        chapter_id: { type: string }
+        title:
+          type: string
+          minLength: 1
+        sort_order: { type: integer, format: int32 }
+    Lesson:
+      type: object
+      required: [id, provider_id, chapter_id, title, sort_order, created_at]
+      properties:
+        id: { type: string }
+        provider_id: { type: string }
+        chapter_id: { type: string }
+        title: { type: string }
+        sort_order: { type: integer, format: int32 }
+        created_at: { type: string, format: date-time }
+    VideoMetadataInput:
+      type: object
+      required: [lesson_id, title, file_id, subtitle_text]
+      properties:
+        lesson_id: { type: string }
+        title:
+          type: string
+          minLength: 1
+        description: { type: string }
+        file_id:
+          type: string
+          minLength: 1
+        subtitle_text: { type: string }
+    VideoMetadata:
+      type: object
+      required: [id, provider_id, lesson_id, title, file_id, subtitle_text, created_at]
+      properties:
+        id: { type: string }
+        provider_id: { type: string }
+        lesson_id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        file_id: { type: string }
+        subtitle_text: { type: string }
+        created_at: { type: string, format: date-time }
